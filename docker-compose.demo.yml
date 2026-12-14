@@ -14,11 +14,15 @@ services:
   db-edge:
     image: postgres:16-alpine
     environment: { POSTGRES_USER: pyme, POSTGRES_PASSWORD: pyme, POSTGRES_DB: pyme_edge }
+    volumes: [pg-edge:/var/lib/postgresql/data]
+    restart: unless-stopped
     healthcheck: { test: ["CMD", "pg_isready", "-U", "pyme"], interval: 3s, retries: 20 }
 
   db-cloud:
     image: postgres:16-alpine
     environment: { POSTGRES_USER: pyme, POSTGRES_PASSWORD: pyme, POSTGRES_DB: pyme_cloud }
+    volumes: [pg-cloud:/var/lib/postgresql/data]
+    restart: unless-stopped
     healthcheck: { test: ["CMD", "pg_isready", "-U", "pyme"], interval: 3s, retries: 20 }
 
   cloud:
@@ -29,6 +33,7 @@ services:
       DATABASE_URL: postgresql://pyme:pyme@db-cloud:5432/pyme_cloud
       APP_PORT: "3000"
     ports: ["3100:3000"]
+    restart: unless-stopped
     depends_on: { db-cloud: { condition: service_healthy } }
 
   edge:
@@ -44,6 +49,8 @@ services:
       INSTALACION_SECRETO: secreto-de-la-instalacion-demo
       SYNC_INTERVALO_MS: "10000"
     ports: ["3000:3000"]
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"], interval: 10s, retries: 6 }
     depends_on:
       db-edge: { condition: service_healthy }
       cloud: { condition: service_started }
@@ -52,3 +59,8 @@ services:
     build: { context: ./erp-frontend, args: { VITE_API_URL: http://localhost:3000 } }
     ports: ["8001:8001"]
     depends_on: [edge]
+    restart: unless-stopped
+
+volumes:
+  pg-edge:
+  pg-cloud:
