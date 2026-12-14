@@ -149,6 +149,23 @@ describe('Incremento 2: mermas por vencimiento y umbral por producto', () => {
     expect((await reporte(ctx.admin, SUCURSAL_NORTE)).perdido).toBeGreaterThan(0)
   })
 
+  it('D-11: la venta no sale de un lote vencido; sale del vigente o se rechaza', async () => {
+    const vender = (cantidad: number) =>
+      post('/transactions', { sucursalId: CASA_MATRIZ, tipoTransaccion: 'VENTA', medioPago: 'Efectivo', detalles: [{ itemId: semilla, cantidad }] })
+    await soloStock(semilla, 5)
+    const vencido = await lote(semilla, 2, -1)
+    const vigente = await lote(semilla, 3, 30)
+    await vender(3).expect(201)
+    const saldo = async (id: string) => Number((await ctx.db.lote.findUniqueOrThrow({ where: { id } })).cantidadActual)
+    expect([await saldo(vencido.id), await saldo(vigente.id)]).toEqual([2, 0])
+
+    expect((await vender(1).expect(400)).body.message).toMatch(/vencidas/)
+    expect(await saldo(vencido.id)).toBe(2)
+    expect(Number((await ctx.db.stockLocal.findUniqueOrThrow({ where: { sucursalId_itemId: { sucursalId: CASA_MATRIZ, itemId: semilla } } })).stockActual)).toBe(2)
+
+    await post(`/lotes/${vencido.id}/baja`, { motivo: 'VENCIDO' }).expect(201)
+  })
+
   it('regresión: la contabilidad registra la baja como merma', async () => {
     const { asientos } = (await ctx.http().get(`/contabilidad/diario?mes=${hoy.slice(0, 7)}`).set(auth(ctx.admin)).expect(200)).body
     expect(asientos.some((a: any) => a.origenTipo === 'MERMA' && a.lineas.some((l: any) => l.cuenta === '5102'))).toBe(true)
