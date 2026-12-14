@@ -36,6 +36,7 @@ Fuente única que enlaza retroalimentación → decisión → requisito → prue
 | 8 | D-08 | Scripts `.sh` ejecutables en Windows | Reproducibilidad de la candidata por un tercero |
 | 9 | D-09 | `ejecutar_pruebas.sh` no depende del `.env` del desarrollador | Reproducibilidad: fallaba siguiendo el README |
 | 10 | D-10 | `node-forge` y `@xmldom/xmldom` sin vulnerabilidades altas conocidas | La firma y verificación de DTE dependen de ellas |
+| 11 | PBI-10 | Dashboard analítico con datos reales: comparación con el período anterior, ventas por hora y dinero en riesgo por vencimiento | Anunciado como "Dashboard Analítico (PBI-06)" en los próximos incrementos de la presentación; se renumera porque PBI-06 ya es la baja de lotes. Pone a la vista del dueño el valor que H-01 quiere medir |
 | Pospuesto | PBI-08 | Catálogo y precios desde la nube al local | Riesgo medio; no aporta a H-01 |
 | Pospuesto | PBI-09 | Varios locales por PYME con conflictos (DEC-05) | Riesgo alto para la capacidad restante |
 
@@ -54,6 +55,9 @@ Estado = resultado de la última ejecución de `ejecutar_pruebas.sh` (no planifi
 | Regresión Inc. 1 | AC-SYNC-01, AC-04 (AUTO-0005), AC-05, AC-06 (AUTO-0006), AC-07 (AUTO-0007), AC-08 | [`sync-nube.e2e-spec.ts`](../erp-backend/test/sync-nube.e2e-spec.ts), [`vencimientos.e2e-spec.ts`](../erp-backend/test/vencimientos.e2e-spec.ts), [`incremento1.spec.ts`](../erp-frontend/e2e/incremento1.spec.ts) | Pasan |
 | D-07 | 51 ventas sin folio y luego una boleta con folio → la boleta llega a la nube; al cargar folios se envían las 51, cada una con folio distinto | `sync-nube.e2e-spec.ts` ("más de un lote de ventas sin folio no tapa la cola…") | Pasa |
 | AC-15 | Lote con saldo 1: baja y venta simultáneas (FEFO) → una 201 y otra 400, lote y stock en 0, nunca negativos (5 repeticiones); lote sin saldo → 400 | `incremento2.e2e-spec.ts` | Pasa |
+| AC-17 | Admin o encargado abre "Cómo va el negocio" → ve ventas, margen, ticket y resultado frente al período anterior de igual largo (variación %; "sin período anterior" si no hubo movimiento) | [`analitico.spec.ts`](../erp-backend/src/reportes/analitico.spec.ts), [`analitico.e2e-spec.ts`](../erp-backend/test/analitico.e2e-spec.ts), [`dashboard.spec.ts`](../erp-frontend/e2e/dashboard.spec.ts) | Pasa |
+| AC-18 | Lote vencido sin baja y lote próximo a vencer → aparecen valorizados a costo en "Dinero en riesgo"; al darlo de baja sale del riesgo y suma a lo perdido | `analitico.e2e-spec.ts` | Pasa |
+| AC-19 | Una venta suma a su hora (hora de Chile) en "Ventas por hora"; vendedor → 403 en el analítico y no ve "Dinero en riesgo"; rango de fechas inválido → 400 | `analitico.e2e-spec.ts`, `dashboard.spec.ts` | Pasa |
 | AC-16 | Encargado: da de baja en su sucursal (201); en otra → 404 sin tocar el lote; el reporte es siempre el de su sucursal aunque pida otra | `incremento2.e2e-spec.ts` | Pasa |
 | D-06 | En el POS: producto → elegir Tarjeta → F3 → la venta se envía con `medioPago: Tarjeta` | [`caja.spec.ts`](../erp-frontend/e2e/caja.spec.ts) ("F3 cobra con el medio de pago vigente") | Pasa |
 
@@ -102,7 +106,7 @@ Un ítem está terminado cuando cumple todo:
 | RNF-REN-02 / RNF-CON-01 | Ventas durante un corte; reconexión; reenvío del mismo lote | 100 % en la nube, 0 duplicados | `sync-nube.e2e-spec.ts` (20 ventas) y `humo-demo.sh` (contenedores reales) | 20/20 y 5/5, 0 duplicados |
 | RNF-SEC-02 | Repositorio y su historial (medida comprometida en la Semana 6) | 0 hallazgos | `escanear-secretos.sh` | Versión actual: 0 hallazgos. Historial: 2 archivos (`mi_certificado.p12`, `CAF_Prueba.xml`). **No cumple la medida original**; riesgo aceptado con DEC-08 (R-01) |
 
-| RNF-ACC-01 | Pantallas del flujo comprometido (login, inicio, vender, caja, vencimientos y pérdidas), Chromium | 0 fallas WCAG 2.1 AA graves o críticas | axe-core en [`accesibilidad.spec.ts`](../erp-frontend/e2e/accesibilidad.spec.ts) | Antes: 4 de 5 pantallas con fallas (contraste, `select` sin nombre, zonas con scroll sin teclado). Después de D-12: 5/5 sin fallas graves |
+| RNF-ACC-01 | Pantallas del flujo comprometido (login, inicio, vender, caja, vencimientos y pérdidas, cómo va el negocio), Chromium | 0 fallas WCAG 2.1 AA graves o críticas | axe-core en [`accesibilidad.spec.ts`](../erp-frontend/e2e/accesibilidad.spec.ts) | Antes: 4 de 5 pantallas con fallas (contraste, `select` sin nombre, zonas con scroll sin teclado). Después de D-12: 6/6 sin fallas graves |
 | RNF-REC-01 | Se borran las transacciones del local (demo) y se restaura el último respaldo | 0 transacciones perdidas respecto del respaldo; el local responde `/health` | [`simulacro-recuperacion.sh`](../scripts/simulacro-recuperacion.sh) | 35 → 0 → 35; `RECUPERADO` (`respaldos/simulacro.txt`) |
 
 **Limitación declarada:** no se ejecutó un ensayo continuo de 30 minutos de corte; la prueba de corte usa desconexión simulada (integración) y detención real del contenedor de la nube (humo), sin duración prolongada.

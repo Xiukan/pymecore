@@ -7,6 +7,7 @@ const pantallas = [
   { nombre: 'Vender', ruta: '/ventas' },
   { nombre: 'Caja', ruta: '/caja' },
   { nombre: 'Vencimientos y pérdidas', ruta: '/lotes' },
+  { nombre: 'Cómo va el negocio', ruta: '/reportes' },
 ]
 
 async function analizar(page: Page) {

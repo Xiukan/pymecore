@@ -219,10 +219,13 @@ export const SECCIONES: Seccion[] = [
       {
         to: '/reportes',
         label: 'Cómo va el negocio',
-        descripcion: 'Gráficos de ventas, ganancias y productos más vendidos.',
-        ayuda: ['Elige el período arriba.', 'Resultado = lo que ganaste vendiendo menos pérdidas y gastos.'],
+        descripcion: 'Ventas, ganancias, comparación con el período anterior y dinero en riesgo por vencimiento.',
+        ayuda: [
+          'Elige el período arriba; todo se compara con el período anterior del mismo largo.',
+          '"Dinero en riesgo" muestra, a costo, lo vencido sin dar de baja y lo que vence pronto.',
+          'Resultado = lo que ganaste vendiendo menos pérdidas y gastos.',
+        ],
         roles: null,
-        modulos: ['reportes'],
       },
       {
         to: '/contabilidad',

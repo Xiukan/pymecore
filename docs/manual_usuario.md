@@ -61,7 +61,17 @@ La baja descuenta el lote y el stock y registra la pérdida a costo en la contab
 - Para toda la empresa: **Datos de la empresa → Días de aviso de vencimiento** (por defecto 3).
 - Para un producto: **Productos y stock → editar → Días de aviso** (por ejemplo, 30 para semillas). Dejarlo vacío vuelve al valor de la empresa.
 
-## 8. Cerrar la caja
+## 8. Ver cómo va el negocio
+
+**Cómo va el negocio** (menú Informes) muestra, para el período elegido:
+- ventas, ticket promedio, margen y resultado, **comparados con el período anterior** del mismo largo (▲ sube, ▼ baja);
+- **dinero en riesgo por vencimiento**: a costo, lo vencido que aún no se da de baja y lo que vence pronto, con la lista de lotes; el enlace **Ir a vencimientos** lleva a darlos de baja;
+- **ventas por hora**, para saber cuándo reforzar la atención;
+- productos más vendidos, medios de pago e inventario valorizado.
+
+El vendedor ve las ventas, pero no los costos ni el dinero en riesgo.
+
+## 9. Cerrar la caja
 
 **Caja → Cerrar caja**, contar el efectivo e ingresarlo. El sistema muestra la diferencia con lo esperado.
 
