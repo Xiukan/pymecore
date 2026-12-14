@@ -94,7 +94,7 @@ export default function Layout() {
           </NavLink>
           {secciones.map((s) => (
             <div key={s.titulo} className="mt-4">
-              <p className="px-3 mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">{s.titulo}</p>
+              <p className="px-3 mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">{s.titulo}</p>
               <div className="space-y-0.5">
                 {s.pantallas.map((p) => (
                   <NavLink key={p.to} to={p.to} className={enlace} onClick={cerrarMenu}>
