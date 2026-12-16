@@ -138,6 +138,29 @@ export interface RankingFila {
   margen: number
 }
 
+export interface Comparado {
+  actual: number
+  anterior: number
+  variacion: number | null
+}
+
+export interface DashboardAnalitico {
+  desde: string
+  hasta: string
+  anterior: { desde: string; hasta: string }
+  comparacion: Record<'ventasTotales' | 'numVentas' | 'ticketPromedio' | 'margenBruto' | 'resultado', Comparado>
+  porHora: { hora: number; ventas: number; monto: number }[]
+  vencimientos: {
+    valorVencidoSinBaja: number
+    valorProximoAVencer: number
+    lotesEnRiesgo: number
+    perdido: number
+    salvado: number
+    tasaPerdida: number | null
+    lotes: { loteId: string; lote: string; producto: string; sucursal: string; estado: 'VENCIDO' | 'PROXIMO_A_VENCER'; diasRestantes: number | null; cantidad: number; valor: number }[]
+  }
+}
+
 export interface DashboardReporte {
   kpis: {
     ventasTotales: number

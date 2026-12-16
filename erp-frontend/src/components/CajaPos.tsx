@@ -64,18 +64,18 @@ export default function CajaPos({ sucursalId, version, onCambio }: { sucursalId:
             <b style={{ color: '#276749' }}>● Caja abierta</b> · fondo {clp(caja!.montoApertura)} · efectivo esperado{' '}
             <b>{clp(caja!.resumen?.efectivoEsperado ?? caja!.montoApertura)}</b>
           </span>
-          <button onClick={() => setCierre({ contado: '', observaciones: '' })} style={{ border: '1px solid #e53e3e', color: '#e53e3e', background: 'white', borderRadius: 8, padding: '4px 10px', cursor: 'pointer' }}>
+          <button onClick={() => setCierre({ contado: '', observaciones: '' })} style={{ border: '1px solid #c53030', color: '#c53030', background: 'white', borderRadius: 8, padding: '4px 10px', cursor: 'pointer' }}>
             Cerrar caja
           </button>
         </div>
       ) : caja ? (
-        <p style={{ margin: 0, color: '#c05621' }}>Tienes una caja abierta en otra sucursal ({caja.sucursal?.nombre}). Ciérrala allí para vender aquí.</p>
+        <p style={{ margin: 0, color: '#9c4221' }}>Tienes una caja abierta en otra sucursal ({caja.sucursal?.nombre}). Ciérrala allí para vender aquí.</p>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <b style={{ color: '#c53030' }}>● Caja cerrada</b>
           <input type="number" min="0" placeholder="Fondo inicial" value={fondo} onChange={(e) => setFondo(e.target.value)}
             style={{ flex: 1, border: '1px solid #e2e8f0', borderRadius: 8, padding: '5px 8px' }} />
-          <button onClick={abrir} style={{ background: '#38a169', color: 'white', border: 'none', borderRadius: 8, padding: '6px 12px', cursor: 'pointer' }}>
+          <button onClick={abrir} style={{ background: '#276749', color: 'white', border: 'none', borderRadius: 8, padding: '6px 12px', cursor: 'pointer' }}>
             Abrir caja
           </button>
         </div>
@@ -96,7 +96,7 @@ export default function CajaPos({ sucursalId, version, onCambio }: { sucursalId:
                   style={{ width: '100%', border: '1px solid #e2e8f0', borderRadius: 8, padding: 8, marginTop: 8, boxSizing: 'border-box' }} />
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 }}>
                   <button onClick={() => setCierre(null)} style={{ background: 'white', border: 'none', cursor: 'pointer' }}>Cancelar</button>
-                  <button onClick={cerrar} disabled={cierre.contado === ''} style={{ background: '#e53e3e', color: 'white', border: 'none', borderRadius: 8, padding: '6px 14px', cursor: 'pointer' }}>Cerrar caja</button>
+                  <button onClick={cerrar} disabled={cierre.contado === ''} style={{ background: '#c53030', color: 'white', border: 'none', borderRadius: 8, padding: '6px 14px', cursor: 'pointer' }}>Cerrar caja</button>
                 </div>
               </>
             )}
@@ -123,11 +123,11 @@ export default function CajaPos({ sucursalId, version, onCambio }: { sucursalId:
 
 export function ResumenTabla({ sesion }: { sesion: SesionCaja }) {
   const filas = sesion.resumen?.porMedio ?? []
-  if (filas.length === 0) return <p style={{ color: '#a0aec0' }}>Sin movimientos.</p>
+  if (filas.length === 0) return <p style={{ color: '#4a5568' }}>Sin movimientos.</p>
   return (
     <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 8 }}>
       <thead>
-        <tr style={{ color: '#718096', textAlign: 'left' }}><th>Medio</th><th style={{ textAlign: 'right' }}>Ventas</th><th style={{ textAlign: 'right' }}>Reembolsos</th></tr>
+        <tr style={{ color: '#4a5568', textAlign: 'left' }}><th>Medio</th><th style={{ textAlign: 'right' }}>Ventas</th><th style={{ textAlign: 'right' }}>Reembolsos</th></tr>
       </thead>
       <tbody>
         {filas.map((f) => (

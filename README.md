@@ -13,7 +13,9 @@ docker compose -f docker-compose.demo.yml up --build -d   # local + nube, cada u
 ./scripts/humo-demo.sh                                    # vende, corta la nube, reconecta y verifica
 ```
 
-Interfaz del local: http://localhost:8001 (`admin` / `admin1234`). Nube: http://localhost:3100. Para simular un corte de internet: `docker compose -f docker-compose.demo.yml stop cloud` (y `start cloud` para reconectar). Solo requiere Docker; no usa el certificado real del SII (firma con material sintético).
+Interfaz del local: http://localhost:8001 (`admin` / `admin1234`). Nube: http://localhost:3100. Para simular un corte de internet: `docker compose -f docker-compose.demo.yml stop cloud` (y `start cloud` para reconectar). Requiere Docker; la prueba de humo y los datos de demostración usan además Node 20. No usa el certificado real del SII (firma con material sintético).
+
+Documentación de la versión: [manual de usuario](docs/manual_usuario.md) · [arquitectura](docs/arquitectura.md) · [operación, respaldo y recuperación](docs/operacion.md) · [notas de la versión](docs/release_v2.0.0.md) · [acta de aceptación](docs/acta_aceptacion.md). Datos de uso de una tienda agrícola: `node scripts/datos-demo.mjs`.
 
 Verificación completa (escaneo de secretos, unitarias, integración, navegador y p95) con un comando: `./ejecutar_pruebas.sh` → `resumen_pruebas.txt`. Trazabilidad de requisitos, pruebas, DoD y defectos: [`docs/trazabilidad.md`](docs/trazabilidad.md).
 

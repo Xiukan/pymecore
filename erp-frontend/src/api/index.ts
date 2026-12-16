@@ -1,5 +1,6 @@
 import { api } from './client'
-import type { ListaPrecio, Pedido, ActivoFijo, CandidatoConciliacion, CuentaBancaria, FlujoCaja, MovimientoBancario, AplicacionFitosanitaria, Carencia, Cosecha, Cuartel, InformeCostosCampo, Labor, LiquidacionTrabajador, Predio, Temporada, Trabajador, AnticipoProductor, CuentaProductor, Lote, RecepcionProductor, TrazabilidadLote, AsientoContable, Balance, CuentaContable, EstadoResultados, LibroMayor, CategoriaGasto, Libro, PorCobrar, PorPagar, ResumenIva, SesionCaja, DashboardReporte, DteRecibido, Gasto, ListadoGastos, Empresa, Entidad, OrdenCompra, UnidadMedida, GuiaDespacho, Item, Oferta, StockLocal, Sucursal, Transaccion, Usuario } from '@/types'
+import type { ListaPrecio, Pedido, ActivoFijo, CandidatoConciliacion, CuentaBancaria, FlujoCaja, MovimientoBancario, AplicacionFitosanitaria, Carencia, Cosecha, Cuartel, InformeCostosCampo, Labor, LiquidacionTrabajador, Predio, Temporada, Trabajador, AnticipoProductor, CuentaProductor, Lote, RecepcionProductor, TrazabilidadLote, AsientoContable, Balance, CuentaContable, EstadoResultados, LibroMayor, CategoriaGasto, Libro, PorCobrar, PorPagar, ResumenIva, SesionCaja, DashboardAnalitico,
+  DashboardReporte, DteRecibido, Gasto, ListadoGastos, Empresa, Entidad, OrdenCompra, UnidadMedida, GuiaDespacho, Item, Oferta, StockLocal, Sucursal, Transaccion, Usuario } from '@/types'
 
 // Auth
 export const login = (username: string, password: string) =>
@@ -182,6 +183,9 @@ export const getDashboard = (params: {
   granularidad: 'dia' | 'semana' | 'mes'
   sucursalId?: string
 }) => api.get<DashboardReporte>('/reportes/dashboard', { params })
+
+export const getAnalitico = (params: { desde: string; hasta: string; sucursalId?: string }) =>
+  api.get<DashboardAnalitico>('/reportes/analitico', { params })
 
 // Empresa y catálogos
 export const getEmpresa = () => api.get<Empresa>('/empresa')

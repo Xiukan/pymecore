@@ -336,7 +336,7 @@ export default function VentasPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <h1 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#1a202c' }}>Vender</h1>
           {user?.rol === 'Administrador' && sucursales.length > 0 && (
-            <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}
+            <select aria-label="Sucursal" value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}
               style={{ marginLeft: 'auto', border: '1px solid #e2e8f0', borderRadius: 8, padding: '6px 10px', fontSize: 13 }}>
               {sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
             </select>
@@ -352,12 +352,12 @@ export default function VentasPage() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             style={{ width: '100%', padding: '13px 16px 13px 44px', border: '2px solid #e2e8f0', borderRadius: 12, fontSize: '1rem', outline: 'none', boxSizing: 'border-box' }}
-            onFocus={(e) => (e.target.style.borderColor = '#3182ce')}
+            onFocus={(e) => (e.target.style.borderColor = '#2b6cb0')}
             onBlur={(e) => (e.target.style.borderColor = '#e2e8f0')}
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, overflowY: 'auto', maxHeight: '62vh', padding: 2 }}>
+        <div tabIndex={0} role="region" aria-label="Productos" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, overflowY: 'auto', maxHeight: '62vh', padding: 2 }}>
           {itemsFiltrados.map((item) => {
             const stock = stockMap.get(item.id) ?? 0
             const sinStock = stock <= 0
@@ -366,36 +366,36 @@ export default function VentasPage() {
               <div
                 key={item.id}
                 onClick={() => !sinStock && agregarItem(item)}
-                style={{ background: sinStock ? '#f7fafc' : 'white', border: '2px solid #e2e8f0', borderRadius: 14, padding: '14px 10px', cursor: sinStock ? 'not-allowed' : 'pointer', textAlign: 'center', position: 'relative', opacity: sinStock ? 0.45 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, transition: 'all .15s', userSelect: 'none' }}
+                style={{ background: sinStock ? '#f7fafc' : 'white', border: '2px solid #e2e8f0', borderRadius: 14, padding: '14px 10px', cursor: sinStock ? 'not-allowed' : 'pointer', textAlign: 'center', position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, transition: 'all .15s', userSelect: 'none' }}
                 onMouseEnter={(e) => { if (!sinStock) { (e.currentTarget as HTMLDivElement).style.borderColor = '#48bb78'; (e.currentTarget as HTMLDivElement).style.boxShadow = '0 4px 12px rgba(72,187,120,0.2)' } }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = '#e2e8f0'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none' }}
               >
-                {sinStock && <span style={{ position: 'absolute', top: 5, right: 5, background: '#e53e3e', color: 'white', fontSize: 9, padding: '2px 6px', borderRadius: 8, fontWeight: 700 }}>SIN STOCK</span>}
+                {sinStock && <span style={{ position: 'absolute', top: 5, right: 5, background: '#c53030', color: 'white', fontSize: 9, padding: '2px 6px', borderRadius: 8, fontWeight: 700 }}>SIN STOCK</span>}
                 {stockBajo && <span style={{ position: 'absolute', top: 5, right: 5, background: '#d69e2e', color: 'white', fontSize: 9, padding: '2px 6px', borderRadius: 8, fontWeight: 700 }}>POCO: {stock}</span>}
                 <span style={{ fontSize: '2.2rem' }}>{emojiProducto(item.nombre)}</span>
                 <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#2d3748', lineHeight: 1.2 }}>{item.nombre}</span>
                 {ofertaMap.has(item.id) ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                    <span style={{ color: '#e53e3e', fontWeight: 800, fontSize: '0.95rem' }}>${ofertaMap.get(item.id)!.toLocaleString('es-CL')}</span>
-                    <span style={{ color: '#a0aec0', fontSize: '0.75rem', textDecoration: 'line-through' }}>${parseFloat(item.precioVenta).toLocaleString('es-CL')}</span>
-                    <span style={{ background: '#e53e3e', color: 'white', fontSize: 8, padding: '1px 5px', borderRadius: 6, fontWeight: 700 }}>OFERTA</span>
+                    <span style={{ color: '#c53030', fontWeight: 800, fontSize: '0.95rem' }}>${ofertaMap.get(item.id)!.toLocaleString('es-CL')}</span>
+                    <span style={{ color: '#4a5568', fontSize: '0.75rem', textDecoration: 'line-through' }}>${parseFloat(item.precioVenta).toLocaleString('es-CL')}</span>
+                    <span style={{ background: '#c53030', color: 'white', fontSize: 8, padding: '1px 5px', borderRadius: 6, fontWeight: 700 }}>OFERTA</span>
                   </div>
                 ) : (
-                  <span style={{ color: '#38a169', fontWeight: 800, fontSize: '0.95rem' }}>${parseFloat(item.precioVenta).toLocaleString('es-CL')}</span>
+                  <span style={{ color: '#276749', fontWeight: 800, fontSize: '0.95rem' }}>${parseFloat(item.precioVenta).toLocaleString('es-CL')}</span>
                 )}
-                {!sinStock && !stockBajo && <span style={{ fontSize: 10, color: '#a0aec0' }}>Stock: {stock}</span>}
+                {!sinStock && !stockBajo && <span style={{ fontSize: 10, color: '#4a5568' }}>Stock: {stock}</span>}
               </div>
             )
           })}
           {itemsFiltrados.length === 0 && (
-            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: 40, color: '#a0aec0' }}>
+            <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: 40, color: '#4a5568' }}>
               <div style={{ fontSize: '2.5rem', opacity: 0.5 }}>📦</div>
               <p style={{ margin: '8px 0 0' }}>Sin resultados</p>
             </div>
           )}
         </div>
 
-        <p style={{ margin: 0, fontSize: 11, color: '#a0aec0', textAlign: 'center' }}>
+        <p style={{ margin: 0, fontSize: 11, color: '#4a5568', textAlign: 'center' }}>
           <kbd style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace', fontSize: 10 }}>F2</kbd> buscar ·&nbsp;
           <kbd style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace', fontSize: 10 }}>F3</kbd> cobrar ·&nbsp;
           <kbd style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace', fontSize: 10 }}>Esc</kbd> vaciar
@@ -407,15 +407,15 @@ export default function VentasPage() {
 
         <div style={{ borderBottom: '2px solid #f7fafc', paddingBottom: 12 }}>
           <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#2d3748' }}>🛒 Venta actual</h2>
-          <p style={{ margin: '4px 0 0', fontSize: 12, color: '#a0aec0' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 12, color: '#4a5568' }}>
             {lineas.length === 0 ? 'Sin productos' : `${lineas.length} productos · ${lineas.reduce((s, l) => s + l.cantidad, 0)} unidades`}
           </p>
         </div>
 
         {/* Carrito */}
-        <div style={{ flex: 1, overflowY: 'auto', maxHeight: '28vh', display: 'flex', flexDirection: 'column' }}>
+        <div tabIndex={0} role="region" aria-label="Detalle de la venta" style={{ flex: 1, overflowY: 'auto', maxHeight: '28vh', display: 'flex', flexDirection: 'column' }}>
           {lineas.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '20px 0', color: '#a0aec0' }}>
+            <div style={{ textAlign: 'center', padding: '20px 0', color: '#4a5568' }}>
               <div style={{ fontSize: '2rem', opacity: 0.4 }}>🛒</div>
               <p style={{ margin: '8px 0 0', fontSize: 13 }}>Toca un producto para empezar</p>
             </div>
@@ -423,7 +423,7 @@ export default function VentasPage() {
             <div key={l.itemId} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', borderBottom: '1px solid #f7fafc' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: '#2d3748', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.nombre}</div>
-                <div style={{ fontSize: 11, color: '#a0aec0' }}>${l.precioUnitario.toLocaleString('es-CL')} c/u</div>
+                <div style={{ fontSize: 11, color: '#4a5568' }}>${l.precioUnitario.toLocaleString('es-CL')} c/u</div>
               </div>
               {l.porPeso ? (
                 <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
@@ -437,8 +437,8 @@ export default function VentasPage() {
                 <button onClick={() => cambiarCantidad(l.itemId, 1)} style={{ border: 'none', background: 'white', width: 24, height: 24, borderRadius: '50%', cursor: 'pointer', fontWeight: 700, fontSize: '0.9rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>+</button>
               </div>
               )}
-              <span style={{ fontWeight: 700, color: '#38a169', fontSize: 12, minWidth: 65, textAlign: 'right' }}>${Math.round(l.precioUnitario * l.cantidad).toLocaleString('es-CL')}</span>
-              <button onClick={() => eliminarLinea(l.itemId)} style={{ border: 'none', background: 'none', color: '#fc8181', cursor: 'pointer', fontSize: '0.9rem', padding: 2 }}>✕</button>
+              <span style={{ fontWeight: 700, color: '#276749', fontSize: 12, minWidth: 65, textAlign: 'right' }}>${Math.round(l.precioUnitario * l.cantidad).toLocaleString('es-CL')}</span>
+              <button aria-label="Quitar" onClick={() => eliminarLinea(l.itemId)} style={{ border: 'none', background: 'none', color: '#c53030', cursor: 'pointer', fontSize: '0.9rem', padding: 2 }}>✕</button>
             </div>
           ))}
         </div>
@@ -447,7 +447,7 @@ export default function VentasPage() {
         <div style={{ background: '#f7fafc', borderRadius: 12, padding: '10px 14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontWeight: 800, fontSize: '1rem', color: '#2d3748' }}>TOTAL</span>
-            <span style={{ fontWeight: 800, fontSize: '1.5rem', color: '#38a169' }}>${Math.round(total).toLocaleString('es-CL')}</span>
+            <span style={{ fontWeight: 800, fontSize: '1.5rem', color: '#276749' }}>${Math.round(total).toLocaleString('es-CL')}</span>
           </div>
         </div>
 
@@ -458,7 +458,7 @@ export default function VentasPage() {
           {/* Crédito solo con cliente identificado; el servidor valida su cupo. */}
           {(entidadId ? (['Efectivo', 'Tarjeta', 'Transferencia', 'Credito', 'Mixto'] as const) : (['Efectivo', 'Tarjeta', 'Transferencia', 'Mixto'] as const)).map((m) => (
             <div key={m} onClick={() => setMedioPago(m)}
-              style={{ padding: '8px', border: `2px solid ${medioPago === m ? '#3182ce' : '#e2e8f0'}`, borderRadius: 10, textAlign: 'center', cursor: 'pointer', fontSize: 12, fontWeight: 600, background: medioPago === m ? '#ebf8ff' : 'white', color: medioPago === m ? '#2b6cb0' : '#718096' }}>
+              style={{ padding: '8px', border: `2px solid ${medioPago === m ? '#2b6cb0' : '#e2e8f0'}`, borderRadius: 10, textAlign: 'center', cursor: 'pointer', fontSize: 12, fontWeight: 600, background: medioPago === m ? '#ebf8ff' : 'white', color: medioPago === m ? '#2b6cb0' : '#4a5568' }}>
               {m === 'Credito' ? 'Crédito' : m === 'Mixto' ? 'Dos medios' : m}
             </div>
           ))}
@@ -469,7 +469,7 @@ export default function VentasPage() {
             <input aria-label="Monto en efectivo" inputMode="numeric" value={efectivoMixto} onChange={(e) => setEfectivoMixto(e.target.value.replace(/\D/g, ''))}
               style={{ width: 90, padding: '6px 8px', border: '1px solid #cbd5e0', borderRadius: 8 }} />
             <span>y el resto (${Math.max(0, Math.round(total) - Number(efectivoMixto || 0)).toLocaleString('es-CL')}) con</span>
-            <select value={otroMixto} onChange={(e) => setOtroMixto(e.target.value as 'Tarjeta' | 'Transferencia')} style={{ padding: '6px', borderRadius: 8 }}>
+            <select aria-label="Segundo medio de pago" value={otroMixto} onChange={(e) => setOtroMixto(e.target.value as 'Tarjeta' | 'Transferencia')} style={{ padding: '6px', borderRadius: 8 }}>
               <option>Tarjeta</option>
               <option>Transferencia</option>
             </select>
@@ -480,7 +480,7 @@ export default function VentasPage() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           {([39, 33] as const).map((t) => (
             <div key={t} onClick={() => setTipoDoc(t)}
-              style={{ padding: '8px', border: `2px solid ${tipoDoc === t ? '#38a169' : '#e2e8f0'}`, borderRadius: 10, textAlign: 'center', cursor: 'pointer', fontSize: 12, fontWeight: 600, background: tipoDoc === t ? '#f0fff4' : 'white', color: tipoDoc === t ? '#276749' : '#718096', transition: 'all .15s' }}>
+              style={{ padding: '8px', border: `2px solid ${tipoDoc === t ? '#276749' : '#e2e8f0'}`, borderRadius: 10, textAlign: 'center', cursor: 'pointer', fontSize: 12, fontWeight: 600, background: tipoDoc === t ? '#f0fff4' : 'white', color: tipoDoc === t ? '#276749' : '#4a5568', transition: 'all .15s' }}>
               {t === 39 ? '📄 Boleta' : '🧾 Factura'}
             </div>
           ))}
@@ -490,13 +490,13 @@ export default function VentasPage() {
         <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: 12 }}>
           {pasoCliente === 'inicio' && (
             <div>
-              <p style={{ margin: 0, fontSize: 12, color: '#718096', fontWeight: 600 }}>Cliente</p>
-              <p style={{ margin: '4px 0 8px', fontSize: 12, color: '#a0aec0' }}>Sin cliente asignado (se usará RUT por defecto)</p>
+              <p style={{ margin: 0, fontSize: 12, color: '#4a5568', fontWeight: 600 }}>Cliente</p>
+              <p style={{ margin: '4px 0 8px', fontSize: 12, color: '#4a5568' }}>Sin cliente asignado (se usará RUT por defecto)</p>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button onClick={() => setPasoCliente('buscar')} style={{ flex: 1, padding: '7px 10px', border: '1px solid #3182ce', borderRadius: 8, background: 'white', color: '#3182ce', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                <button onClick={() => setPasoCliente('buscar')} style={{ flex: 1, padding: '7px 10px', border: '1px solid #2b6cb0', borderRadius: 8, background: 'white', color: '#2b6cb0', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                   Buscar por RUT
                 </button>
-                <button onClick={usarSinRut} style={{ flex: 1, padding: '7px 10px', border: '1px solid #e2e8f0', borderRadius: 8, background: 'white', color: '#718096', fontSize: 12, cursor: 'pointer' }}>
+                <button onClick={usarSinRut} style={{ flex: 1, padding: '7px 10px', border: '1px solid #e2e8f0', borderRadius: 8, background: 'white', color: '#4a5568', fontSize: 12, cursor: 'pointer' }}>
                   Sin RUT
                 </button>
               </div>
@@ -506,7 +506,7 @@ export default function VentasPage() {
           {pasoCliente === 'buscar' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: '#2d3748' }}>Ingresa el RUT</p>
-              <p style={{ margin: 0, fontSize: 11, color: '#a0aec0' }}>El dígito verificador se calcula automáticamente</p>
+              <p style={{ margin: 0, fontSize: 11, color: '#4a5568' }}>El dígito verificador se calcula automáticamente</p>
               <div style={{ display: 'flex', gap: 6 }}>
                 <input
                   type="text"
@@ -518,18 +518,18 @@ export default function VentasPage() {
                   style={{ flex: 1, padding: '8px 10px', border: '2px solid #e2e8f0', borderRadius: 8, fontSize: 13, outline: 'none' }}
                 />
                 <button onClick={buscarCliente} disabled={buscandoRut}
-                  style={{ padding: '8px 12px', background: '#3182ce', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                  style={{ padding: '8px 12px', background: '#2b6cb0', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                   {buscandoRut ? '...' : 'Buscar'}
                 </button>
               </div>
               {rutInput.replace(/[.\-kK]/g, '').length >= 7 && (
-                <p style={{ margin: 0, fontSize: 11, color: '#718096' }}>
+                <p style={{ margin: 0, fontSize: 11, color: '#4a5568' }}>
                   DV calculado: <strong>{calcularDv(rutInput.replace(/[.\-kK]/g, '')).toUpperCase()}</strong>
                   {' · '}RUT completo: <strong>{rutConDv(rutInput.replace(/[.\-kK]/g, ''))}</strong>
                 </p>
               )}
-              {rutError && <p style={{ margin: 0, fontSize: 11, color: '#e53e3e' }}>{rutError}</p>}
-              <button onClick={usarSinRut} style={{ marginTop: 2, background: 'none', border: 'none', color: '#a0aec0', fontSize: 11, cursor: 'pointer', textAlign: 'left' }}>
+              {rutError && <p style={{ margin: 0, fontSize: 11, color: '#c53030' }}>{rutError}</p>}
+              <button onClick={usarSinRut} style={{ marginTop: 2, background: 'none', border: 'none', color: '#4a5568', fontSize: 11, cursor: 'pointer', textAlign: 'left' }}>
                 → Continuar sin RUT ({empresa ? rutSinPuntos(empresa.rutConsumidorFinal) : '…'})
               </button>
             </div>
@@ -551,14 +551,14 @@ export default function VentasPage() {
               {!tipoDoc || tipoDoc === 39 ? (
                 <input type="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} placeholder="Email (opcional)" style={{ padding: '7px 10px', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 12 }} />
               ) : null}
-              {rutError && <p style={{ margin: 0, fontSize: 11, color: '#e53e3e' }}>{rutError}</p>}
+              {rutError && <p style={{ margin: 0, fontSize: 11, color: '#c53030' }}>{rutError}</p>}
               <div style={{ display: 'flex', gap: 6 }}>
                 <button onClick={registrarCliente} disabled={registrando}
-                  style={{ flex: 1, padding: '7px', background: '#38a169', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                  style={{ flex: 1, padding: '7px', background: '#276749', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                   {registrando ? 'Registrando...' : 'Registrar y continuar'}
                 </button>
                 <button onClick={usarSinRut}
-                  style={{ flex: 1, padding: '7px', border: '1px solid #e2e8f0', borderRadius: 8, background: 'white', color: '#718096', fontSize: 12, cursor: 'pointer' }}>
+                  style={{ flex: 1, padding: '7px', border: '1px solid #e2e8f0', borderRadius: 8, background: 'white', color: '#4a5568', fontSize: 12, cursor: 'pointer' }}>
                   Sin datos
                 </button>
               </div>
@@ -569,9 +569,9 @@ export default function VentasPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: '#276749' }}>✓ {razonSocial || empresa?.nombreConsumidorFinal}</p>
-                <p style={{ margin: 0, fontSize: 11, color: '#a0aec0' }}>{rutFinal || (empresa && rutSinPuntos(empresa.rutConsumidorFinal))}</p>
+                <p style={{ margin: 0, fontSize: 11, color: '#4a5568' }}>{rutFinal || (empresa && rutSinPuntos(empresa.rutConsumidorFinal))}</p>
               </div>
-              <button onClick={resetCliente} style={{ background: 'none', border: 'none', color: '#a0aec0', fontSize: 11, cursor: 'pointer' }}>Cambiar</button>
+              <button onClick={resetCliente} style={{ background: 'none', border: 'none', color: '#4a5568', fontSize: 11, cursor: 'pointer' }}>Cambiar</button>
             </div>
           )}
         </div>
@@ -593,7 +593,7 @@ export default function VentasPage() {
           style={{
             width: '100%', padding: '18px',
             background: lineas.length === 0 || loading ? '#e2e8f0' : 'linear-gradient(135deg, #38a169, #48bb78)',
-            color: lineas.length === 0 || loading ? '#a0aec0' : 'white',
+            color: lineas.length === 0 || loading ? '#4a5568' : 'white',
             border: 'none', borderRadius: 14, fontSize: '1.2rem', fontWeight: 800,
             cursor: lineas.length === 0 || loading ? 'not-allowed' : 'pointer',
             boxShadow: lineas.length > 0 ? '0 6px 16px rgba(56,161,105,0.3)' : 'none',
@@ -606,7 +606,7 @@ export default function VentasPage() {
         {lineas.length > 0 && (
           <button
             onClick={() => { if (window.confirm('¿Vaciar la venta?')) { setLineas([]); resetCliente() } }}
-            style={{ width: '100%', padding: 8, background: 'white', color: '#718096', border: '1px dashed #e2e8f0', borderRadius: 8, fontSize: 12, cursor: 'pointer' }}
+            style={{ width: '100%', padding: 8, background: 'white', color: '#4a5568', border: '1px dashed #e2e8f0', borderRadius: 8, fontSize: 12, cursor: 'pointer' }}
           >
             🗑️ Vaciar venta
           </button>

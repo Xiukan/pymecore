@@ -48,7 +48,7 @@ export default function LotesPage() {
       <div className="flex gap-1 border-b border-gray-200 overflow-x-auto">
         {pestanas.map(([id, label]) => (
           <button key={id} onClick={() => setVista(id)}
-            className={`px-4 py-2 text-sm font-medium -mb-px border-b-2 ${vista === id ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-500'}`}>
+            className={`px-4 py-2 text-sm font-medium -mb-px border-b-2 ${vista === id ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600'}`}>
             {label}
           </button>
         ))}
@@ -88,7 +88,7 @@ function Vencimientos() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-gray-900">Vencimientos</h1>
-        <select value={filtro} onChange={(e) => setFiltro(e.target.value as 'alertas' | 'todos')} className="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+        <select aria-label="Mostrar" value={filtro} onChange={(e) => setFiltro(e.target.value as 'alertas' | 'todos')} className="border border-gray-300 rounded-lg px-3 py-2 text-sm">
           <option value="alertas">Por vencer, vencidos y sin dato</option>
           <option value="todos">Todo el inventario</option>
         </select>
