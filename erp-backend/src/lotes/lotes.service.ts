@@ -70,6 +70,8 @@ export class LotesService {
   async darDeBaja(loteId: string, dto: BajaLoteDto, user: UsuarioSesion) {
     return this.prisma.$transaction(async (tx) => {
       await exigirPeriodoAbierto(tx, new Date());
+      // Mismo orden de bloqueo que la venta (stock y luego lote): al revés, ambas se esperan y una falla con 500 (D-14).
+      await tx.$queryRaw`SELECT s.id FROM stock_local s JOIN lotes l ON l.item_id = s.item_id AND l.sucursal_id = s.sucursal_id WHERE l.id = ${loteId}::uuid FOR UPDATE OF s`;
       await tx.$queryRaw`SELECT id FROM lotes WHERE id = ${loteId}::uuid FOR UPDATE`;
       const lote = await tx.lote.findUnique({ where: { id: loteId }, include: { item: true } });
       if (!lote) throw new NotFoundException('Lote no encontrado');

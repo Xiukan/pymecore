@@ -128,6 +128,7 @@ Un ítem está terminado cuando cumple todo:
 | D-12 | Barreras de accesibilidad en el flujo comprometido: contraste insuficiente (hasta 1,6:1), dos `select` sin nombre y zonas con scroll sin acceso por teclado | Colores y controles sin revisión de accesibilidad | Colores con contraste ≥ 4,5:1, `aria-label` en los `select`, zonas con scroll enfocables | `accesibilidad.spec.ts` (axe-core) |
 | D-10 | La auditoría de dependencias encontró 2 vulnerabilidades críticas (`proxy-addr` en el backend, `dompurify` en el frontend) y altas en `node-forge` y `@xmldom/xmldom`, entre ellas la falsificación de firmas RSA PKCS#1 v1.5; el backend usa esas dos para firmar DTE y verificar los DTE de proveedores | Versiones desactualizadas | Actualizaciones de parche dentro de los rangos permitidos: `node-forge` 1.4.3, `@xmldom/xmldom` 0.9.12, `proxy-addr`, `axios` 1.21.1 y `dompurify` (vía `jspdf`). Backend: 92 → 47 (0 críticas); frontend: 33 → 12 (0 críticas) | Auditoría en el CI; las pruebas de firma y de DTE recibidos siguen en verde |
 | D-13 | Siguiendo el README en un equipo solo con Docker, `humo-demo.sh` no puede ejecutarse | El script usa Node y el README decía que bastaba con Docker; se detectó al instalar desde un clon limpio (16-12-2026) | El README y las notas de versión declaran Node 20 | Instalación desde un clon limpio siguiendo el README (verificación manual) |
+| D-14 | Una baja y una venta simultáneas del mismo lote a veces respondían 500 en vez de 400; los datos quedaban correctos | Bloqueo cruzado: la venta tomaba stock y luego lote; la baja, lote y luego stock. PostgreSQL cancelaba una de las dos | La baja toma los bloqueos en el mismo orden que la venta | `incremento2.e2e-spec.ts` (AC-15, ahora con 40 repeticiones): sin la corrección falló en 2 de 3 ejecuciones; con ella, 0 en 5 |
 
 ## 8. Cierre de spikes
 
@@ -170,7 +171,7 @@ Un ítem está terminado cuando cumple todo:
 
 | Condición | Evidencia | Estado |
 |---|---|---|
-| Sin defectos bloqueantes abiertos | D-01 a D-13 cerrados, cada uno con prueba o verificación | Cumple |
+| Sin defectos bloqueantes abiertos | D-01 a D-14 cerrados, cada uno con prueba o verificación | Cumple |
 | Regresión completa en verde sobre el commit liberado | `resumen_pruebas.txt` y CI del PR | Cumple |
 | Atributos de calidad dentro de umbral | Sección 6: p95, sincronización, accesibilidad, recuperación | Cumple |
 | Sin secretos en la versión liberada | Escaneo 0 hallazgos; historial aceptado (R-01, DEC-08) | Cumple con riesgo aceptado |

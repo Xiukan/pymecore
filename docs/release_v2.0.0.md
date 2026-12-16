@@ -23,6 +23,7 @@ Versión de entrega del Taller. Control de vencimientos y pérdidas para tiendas
 **Estabilización desde `v2.0-rc3`:**
 - D-11: la venta ya no sale de lotes vencidos.
 - D-12: accesibilidad del flujo comprometido (WCAG 2.1 AA, axe-core).
+- D-14: una baja y una venta simultáneas del mismo lote ya no pueden responder 500 por bloqueo cruzado.
 - D-13: el README y estas notas declaran que la prueba de humo necesita Node 20.
 - Operación: volúmenes persistentes, reinicio automático, chequeo de salud, respaldo, restauración y simulacro de recuperación.
 - Documentación: manual de usuario, arquitectura y operación.

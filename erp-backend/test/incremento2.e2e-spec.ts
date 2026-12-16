@@ -105,7 +105,8 @@ describe('Incremento 2: mermas por vencimiento y umbral por producto', () => {
   }
 
   it('AC-15: una baja y una venta simultáneas del mismo lote consumen el saldo una sola vez', async () => {
-    for (let i = 0; i < 5; i++) {
+    // 40 repeticiones: el bloqueo cruzado (D-14) solo aparecía en algunas coincidencias.
+    for (let i = 0; i < 40; i++) {
       await soloStock(semilla, 1)
       const l = await lote(semilla, 1, 5)
       const [baja, venta] = await Promise.all([
