@@ -127,6 +127,7 @@ Un ítem está terminado cuando cumple todo:
 | D-11 | Una venta salía de un lote ya vencido (FEFO lo ponía primero): en la demo con datos de uso normal se vendieron 2 unidades de herbicida vencido | `consumir` no excluía los lotes vencidos | La venta descarta los lotes vencidos; si solo queda stock vencido, se rechaza con 400 y se pide darlo de baja (`b9085c0`) | `incremento2.e2e-spec.ts` ("D-11…"): falla sin la corrección |
 | D-12 | Barreras de accesibilidad en el flujo comprometido: contraste insuficiente (hasta 1,6:1), dos `select` sin nombre y zonas con scroll sin acceso por teclado | Colores y controles sin revisión de accesibilidad | Colores con contraste ≥ 4,5:1, `aria-label` en los `select`, zonas con scroll enfocables | `accesibilidad.spec.ts` (axe-core) |
 | D-10 | La auditoría de dependencias encontró 2 vulnerabilidades críticas (`proxy-addr` en el backend, `dompurify` en el frontend) y altas en `node-forge` y `@xmldom/xmldom`, entre ellas la falsificación de firmas RSA PKCS#1 v1.5; el backend usa esas dos para firmar DTE y verificar los DTE de proveedores | Versiones desactualizadas | Actualizaciones de parche dentro de los rangos permitidos: `node-forge` 1.4.3, `@xmldom/xmldom` 0.9.12, `proxy-addr`, `axios` 1.21.1 y `dompurify` (vía `jspdf`). Backend: 92 → 47 (0 críticas); frontend: 33 → 12 (0 críticas) | Auditoría en el CI; las pruebas de firma y de DTE recibidos siguen en verde |
+| D-13 | Siguiendo el README en un equipo solo con Docker, `humo-demo.sh` no puede ejecutarse | El script usa Node y el README decía que bastaba con Docker; se detectó al instalar desde un clon limpio (16-12-2026) | El README y las notas de versión declaran Node 20 | Instalación desde un clon limpio siguiendo el README (verificación manual) |
 
 ## 8. Cierre de spikes
 
@@ -161,7 +162,7 @@ Un ítem está terminado cuando cumple todo:
 | R-07 | Proceso | Revisión por pares sin aprobaciones registradas en los PR, y la rama no exige aprobación | Inicio S14: regla de rama activa. Cierre S14: PR integrados con aprobación | Un PR se integra sin aprobación: sube a Alto |
 | R-08 | Versión | El tag `v2.0-rc1` (`25e2f36`) no incluye D-05 ni las correcciones posteriores, y `v2.0-rc2` no incluye las pruebas de la autorrevisión ni D-10; la candidata vigente es `v2.0-rc3` | Cierre S14: la candidata final tiene tag y `resumen_pruebas.txt` regenerado | El tag no incluye las últimas correcciones: se retaguea |
 | R-09 | Integridad | Módulos heredados apagados (DEC-09) que se rompen sin que se note en la demo | Mitad S14: suites heredadas en verde en el CI | Falla una suite heredada: se abre un defecto |
-| R-10 | Seguridad | Dependencias con vulnerabilidades conocidas tras D-10: backend 47 (17 altas, 0 críticas), frontend 12 (7 altas, 0 críticas), casi todas indirectas o de herramientas de desarrollo. La auditoría corre en el CI de forma informativa | Cierre S14: resultado de la auditoría del CI | Aparece una crítica en una dependencia directa: se actualiza antes de la defensa |
+| R-10 | Seguridad | Dependencias con vulnerabilidades conocidas. Auditoría del 16-12-2026, solo producción: backend 53 (1 crítica, 20 altas), frontend 18 (10 altas, 0 críticas). La crítica es `cross-spawn`, llega por Prisma y solo afecta a Windows; el resto son, casi todas indirectas o de herramientas de desarrollo. La auditoría corre en el CI de forma informativa | Cierre S14: resultado de la auditoría del CI | Aparece una crítica en una dependencia directa: se actualiza antes de la defensa |
 
 ## 10. Decisión de liberación (Go/No-Go)
 
@@ -169,7 +170,7 @@ Un ítem está terminado cuando cumple todo:
 
 | Condición | Evidencia | Estado |
 |---|---|---|
-| Sin defectos bloqueantes abiertos | D-01 a D-12 cerrados, cada uno con prueba o verificación | Cumple |
+| Sin defectos bloqueantes abiertos | D-01 a D-13 cerrados, cada uno con prueba o verificación | Cumple |
 | Regresión completa en verde sobre el commit liberado | `resumen_pruebas.txt` y CI del PR | Cumple |
 | Atributos de calidad dentro de umbral | Sección 6: p95, sincronización, accesibilidad, recuperación | Cumple |
 | Sin secretos en la versión liberada | Escaneo 0 hallazgos; historial aceptado (R-01, DEC-08) | Cumple con riesgo aceptado |
