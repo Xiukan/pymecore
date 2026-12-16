@@ -1,14 +1,14 @@
 RESUMEN DE PRUEBAS — PYMECORE
-Fecha: 2026-11-18 09:33  ·  Commit: 41a4d7c
-Node v24.18.0 · pnpm 11.10.0 · PostgreSQL 16 (Docker)
+Fecha: 2026-12-16 12:58  ·  Commit: 733c15c
+Node v20.20.2 · pnpm 10.34.4 · PostgreSQL 16 (Docker)
 
 Estado | Suite | Resultado | Duración
 PASA   | Escaneo de secretos (RNF-SEC-02) | RESULTADO: 0 hallazgo(s) en la versión actual | 0s
-PASA   | Backend unitarias (Jest) | Test Suites: 25 passed, 25 total Tests: 137 passed, 137 total | 7s
-PASA   | Backend integración (Jest + PostgreSQL) | Test Suites: 17 passed, 17 total Tests: 124 passed, 124 total | 57s
+PASA   | Backend unitarias (Jest) | Test Suites: 26 passed, 26 total Tests: 139 passed, 139 total | 8s
+PASA   | Backend integración (Jest + PostgreSQL) | Test Suites: 18 passed, 18 total Tests: 129 passed, 129 total | 92s
 PASA   | Frontend unitarias (Vitest) |  Test Files 14 passed (14)  Tests 43 passed (43) | 3s
-PASA   | Navegador (Playwright) |  25 passed (31.9s) | 33s
-PASA   | Rendimiento p95 de ventas (RNF-REN-01) | Benchmark ventas: 3×50 ventas (concurrencia 5, modo local, nube NO_CONFIGURADA) · p95 medio 113 ms ± 4 · peor p95 118 ms · meta ≤ 2000 ms → CUMPLE | 2s
+PASA   | Navegador (Playwright) |  33 passed (1.0m) | 64s
+PASA   | Rendimiento p95 de ventas (RNF-REN-01) | Benchmark ventas: 3×50 ventas (concurrencia 5, modo local, nube NO_CONFIGURADA) · p95 medio 343 ms ± 6 · peor p95 348 ms · meta ≤ 2000 ms → CUMPLE | 7s
 
 RESULTADO GLOBAL: TODAS LAS SUITES PASAN
 

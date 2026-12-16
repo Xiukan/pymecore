@@ -41,7 +41,7 @@ export default function CajaPage() {
       )}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 text-gray-600 text-xs uppercase">
             <tr>
               <th className="px-4 py-3 text-left">Apertura</th>
               <th className="px-4 py-3 text-left">Cierre</th>
@@ -70,7 +70,7 @@ export default function CajaPage() {
                 </td>
               </tr>
             ))}
-            {sesiones.length === 0 && <tr><td colSpan={9} className="px-4 py-6 text-center text-gray-400">Sin cajas registradas</td></tr>}
+            {sesiones.length === 0 && <tr><td colSpan={9} className="px-4 py-6 text-center text-gray-600">Sin cajas registradas</td></tr>}
           </tbody>
         </table>
       </div>

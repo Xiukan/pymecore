@@ -15,8 +15,9 @@ import {
   YAxis,
 } from 'recharts'
 import { useAuth } from '@/context/AuthContext'
-import { getAlertas, getDashboard, getSucursales } from '@/api'
-import type { DashboardReporte, StockLocal, Sucursal } from '@/types'
+import { Link } from 'react-router-dom'
+import { getAlertas, getAnalitico, getDashboard, getSucursales } from '@/api'
+import type { Comparado, DashboardAnalitico, DashboardReporte, StockLocal, Sucursal } from '@/types'
 import { descargarCsv } from '@/utils/csv'
 import { clp } from '@/utils/formato'
 
@@ -55,6 +56,7 @@ const PRESETS = [
 export default function DashboardPage() {
   const { user } = useAuth()
   const esAdmin = user?.rol === 'Administrador'
+  const veCostos = esAdmin || user?.rol === 'Encargado'
 
   const [preset, setPreset] = useState('anio')
   const [[desde, hasta], setFechas] = useState(() => rango('anio'))
@@ -63,6 +65,7 @@ export default function DashboardPage() {
   const [sucursales, setSucursales] = useState<Sucursal[]>([])
 
   const [data, setData] = useState<DashboardReporte | null>(null)
+  const [analitico, setAnalitico] = useState<DashboardAnalitico | null>(null)
   const [alertas, setAlertas] = useState<StockLocal[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -85,10 +88,11 @@ export default function DashboardPage() {
     Promise.all([
       getDashboard({ desde, hasta, granularidad, sucursalId: suc }).then((r) => setData(r.data)),
       getAlertas(suc).then((r) => setAlertas(r.data)),
+      veCostos ? getAnalitico({ desde, hasta, sucursalId: suc }).then((r) => setAnalitico(r.data)) : Promise.resolve(),
     ])
       .catch(() => setError('No se pudieron cargar los indicadores.'))
       .finally(() => setLoading(false))
-  }, [desde, hasta, granularidad, sucursalId])
+  }, [desde, hasta, granularidad, sucursalId, veCostos])
 
   const serie = useMemo(() => {
     if (!data) return []
@@ -118,7 +122,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-gray-900">Cómo va el negocio</h1>
-        <p className="text-xs text-gray-500 mt-1 flex flex-wrap gap-x-2">
+        <p className="text-xs text-gray-600 mt-1 flex flex-wrap gap-x-2">
           <span>Sucursal: <b>{nombreSucursal}</b></span>
           <span className="opacity-40">•</span>
           <span>Periodo: <b>{desde} a {hasta}</b></span>
@@ -196,6 +200,73 @@ export default function DashboardPage() {
             <StatCard label="Alertas de stock" value={num(alertas.length)} tone={alertas.length ? 'danger' : undefined} />
           </div>
 
+          {analitico && (
+            <>
+              <Panel titulo={`Frente al período anterior (${analitico.anterior.desde} a ${analitico.anterior.hasta})`}>
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                  <Variacion label="Ventas totales" c={analitico.comparacion.ventasTotales} formato={clp} />
+                  <Variacion label="N° de ventas" c={analitico.comparacion.numVentas} formato={num} />
+                  <Variacion label="Ticket promedio" c={analitico.comparacion.ticketPromedio} formato={clp} />
+                  <Variacion label="Margen bruto" c={analitico.comparacion.margenBruto} formato={clp} />
+                  <Variacion label="Resultado" c={analitico.comparacion.resultado} formato={clp} />
+                </div>
+              </Panel>
+
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                <Panel
+                  titulo="Dinero en riesgo por vencimiento"
+                  className="xl:col-span-2"
+                  acciones={<Link to="/lotes" className="text-xs font-medium text-blue-700 hover:underline">Ir a vencimientos</Link>}
+                >
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <StatCard label="Vencido sin dar de baja" value={clp(analitico.vencimientos.valorVencidoSinBaja)} hint="a costo; no se puede vender" tone={analitico.vencimientos.valorVencidoSinBaja ? 'danger' : undefined} />
+                    <StatCard label="Próximo a vencer" value={clp(analitico.vencimientos.valorProximoAVencer)} hint="véndelo primero" tone={analitico.vencimientos.valorProximoAVencer ? 'warn' : undefined} />
+                    <StatCard label="Perdido en el período" value={clp(analitico.vencimientos.perdido)} hint="bajas a costo" />
+                    <StatCard label="Salvado en el período" value={clp(analitico.vencimientos.salvado)} hint={analitico.vencimientos.tasaPerdida === null ? 'sin datos de pérdida' : `se perdió el ${analitico.vencimientos.tasaPerdida} %`} />
+                  </div>
+                  {analitico.vencimientos.lotes.length ? (
+                    <table className="w-full text-sm">
+                      <thead className="text-xs text-gray-600 uppercase">
+                        <tr><th className="text-left py-1">Producto</th><th className="text-left">Lote</th><th className="text-left">Estado</th><th className="text-right">Cantidad</th><th className="text-right">Valor a costo</th></tr>
+                      </thead>
+                      <tbody>
+                        {analitico.vencimientos.lotes.map((l) => (
+                          <tr key={l.loteId} className="border-t border-gray-100">
+                            <td className="py-1.5">{l.producto}</td>
+                            <td className="text-gray-600">{l.lote}</td>
+                            <td className={l.estado === 'VENCIDO' ? 'text-red-700 font-medium' : 'text-amber-800 font-medium'}>
+                              {l.estado === 'VENCIDO' ? 'Vencido' : `Vence en ${l.diasRestantes} día${l.diasRestantes === 1 ? '' : 's'}`}
+                            </td>
+                            <td className="text-right">{num(l.cantidad)}</td>
+                            <td className="text-right font-medium">{clp(l.valor)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <p className="py-4 text-center text-sm text-gray-600">No hay lotes vencidos ni próximos a vencer.</p>
+                  )}
+                </Panel>
+
+                <Panel titulo="Ventas por hora del día">
+                  {analitico.porHora.some((h) => h.ventas) ? (
+                    <ResponsiveContainer width="100%" height={260}>
+                      <BarChart data={horasVisibles(analitico.porHora)}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="hora" tickFormatter={(h) => `${h}h`} tick={{ fontSize: 11 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={30} />
+                        <Tooltip formatter={(v) => [String(v ?? 0), 'Ventas']} labelFormatter={(h) => `${h}:00 a ${h}:59`} />
+                        <Bar dataKey="ventas" fill={COLORES[0]} radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <Vacio />
+                  )}
+                </Panel>
+              </div>
+            </>
+          )}
+
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
             <Panel
               className="xl:col-span-2"
@@ -253,10 +324,10 @@ export default function DashboardPage() {
               titulo={`Top ${topN} productos por ${METRICAS[metricaProd].toLowerCase()}`}
               acciones={
                 <div className="flex gap-2">
-                  <select value={metricaProd} onChange={(e) => setMetricaProd(e.target.value as Metrica)} className="border border-gray-300 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select aria-label="Métrica de productos" value={metricaProd} onChange={(e) => setMetricaProd(e.target.value as Metrica)} className="border border-gray-300 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
                     {Object.entries(METRICAS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                   </select>
-                  <select value={topN} onChange={(e) => setTopN(Number(e.target.value))} className="border border-gray-300 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select aria-label="Cantidad de productos" value={topN} onChange={(e) => setTopN(Number(e.target.value))} className="border border-gray-300 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
                     {[5, 10, 15, 20].map((n) => <option key={n} value={n}>Top {n}</option>)}
                   </select>
                 </div>
@@ -356,7 +427,7 @@ export default function DashboardPage() {
 
             <Panel titulo="Productos con stock bajo">
               {alertas.length === 0 ? (
-                <p className="py-8 text-center text-sm text-gray-400">Sin alertas de stock</p>
+                <p className="py-8 text-center text-sm text-gray-600">Sin alertas de stock</p>
               ) : (
                 <div className="max-h-72 overflow-y-auto">
                   <table className="w-full text-sm">
@@ -456,12 +527,33 @@ export default function DashboardPage() {
 }
 
 function StatCard({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: 'warn' | 'danger' }) {
-  const color = tone === 'danger' ? 'text-red-600' : tone === 'warn' ? 'text-amber-600' : 'text-gray-900'
+  const color = tone === 'danger' ? 'text-red-600' : tone === 'warn' ? 'text-amber-700' : 'text-gray-900'
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
+      <p className="text-xs text-gray-600 mb-1">{label}</p>
       <p className={`text-2xl font-bold ${color}`}>{value}</p>
-      {hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-gray-600 mt-1">{hint}</p>}
+    </div>
+  )
+}
+
+/** Horario comercial (7 a 22 h), ampliado si hubo ventas fuera de él. */
+function horasVisibles(horas: DashboardAnalitico['porHora']) {
+  const conVentas = horas.filter((h) => h.ventas).map((h) => h.hora)
+  const desde = Math.min(7, ...conVentas)
+  const hasta = Math.max(22, ...conVentas)
+  return horas.filter((h) => h.hora >= desde && h.hora <= hasta)
+}
+
+function Variacion({ label, c, formato }: { label: string; c: Comparado; formato: (n: number) => string }) {
+  const sube = (c.variacion ?? 0) >= 0
+  return (
+    <div>
+      <p className="text-xs text-gray-600 mb-1">{label}</p>
+      <p className="text-xl font-bold text-gray-900">{formato(c.actual)}</p>
+      <p className={`text-xs font-medium ${c.variacion === null ? 'text-gray-600' : sube ? 'text-green-700' : 'text-red-700'}`}>
+        {c.variacion === null ? 'sin período anterior' : `${sube ? '▲' : '▼'} ${Math.abs(c.variacion)} % (antes ${formato(c.anterior)})`}
+      </p>
     </div>
   )
 }
@@ -486,7 +578,7 @@ function Toggle<T extends string>({ value, onChange, options }: { value: T; onCh
           key={v}
           onClick={() => onChange(v)}
           className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-            value === v ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+            value === v ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-800'
           }`}
         >
           {l}
@@ -498,7 +590,7 @@ function Toggle<T extends string>({ value, onChange, options }: { value: T; onCh
 
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-xs text-gray-500">
+    <label className="flex flex-col gap-1 text-xs text-gray-600">
       {label}
       {children}
     </label>
@@ -506,5 +598,5 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function Vacio() {
-  return <p className="py-8 text-center text-sm text-gray-400">Sin datos para el periodo seleccionado</p>
+  return <p className="py-8 text-center text-sm text-gray-600">Sin datos para el periodo seleccionado</p>
 }

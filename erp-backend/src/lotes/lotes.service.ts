@@ -70,6 +70,8 @@ export class LotesService {
   async darDeBaja(loteId: string, dto: BajaLoteDto, user: UsuarioSesion) {
     return this.prisma.$transaction(async (tx) => {
       await exigirPeriodoAbierto(tx, new Date());
+      // Mismo orden de bloqueo que la venta (stock y luego lote): al revés, ambas se esperan y una falla con 500 (D-14).
+      await tx.$queryRaw`SELECT s.id FROM stock_local s JOIN lotes l ON l.item_id = s.item_id AND l.sucursal_id = s.sucursal_id WHERE l.id = ${loteId}::uuid FOR UPDATE OF s`;
       await tx.$queryRaw`SELECT id FROM lotes WHERE id = ${loteId}::uuid FOR UPDATE`;
       const lote = await tx.lote.findUnique({ where: { id: loteId }, include: { item: true } });
       if (!lote) throw new NotFoundException('Lote no encontrado');
@@ -167,7 +169,21 @@ export class LotesService {
       FROM lotes WHERE item_id = ${itemId}::uuid AND sucursal_id = ${sucursalId}::uuid AND cantidad_actual > 0
       FOR UPDATE`;
     if (!lotes.length) return;
-    const { partes } = repartirFefo(lotes.map((l) => ({ ...l, cantidadActual: new D(l.cantidadActual) })), cantidad);
+    let disponibles = lotes;
+    if (ref.tipo === 'VENTA') {
+      const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+      const vencidos = lotes.filter((l) => l.fechaVencimiento && l.fechaVencimiento.toISOString().slice(0, 10) < hoy);
+      if (vencidos.length) {
+        // El stock ya se descontó: lo que queda debe cubrir los lotes vencidos, o la venta saldría de ellos.
+        const enVencidos = vencidos.reduce((s, l) => s.add(l.cantidadActual), new D(0));
+        const stock = await tx.stockLocal.findUnique({ where: { sucursalId_itemId: { sucursalId, itemId } } });
+        if (!stock || stock.stockActual.lt(enVencidos)) {
+          throw new BadRequestException(`Hay ${enVencidos.toString()} unidades vencidas de este producto: dé de baja el lote vencido antes de vender`);
+        }
+        disponibles = lotes.filter((l) => !vencidos.includes(l));
+      }
+    }
+    const { partes } = repartirFefo(disponibles.map((l) => ({ ...l, cantidadActual: new D(l.cantidadActual) })), cantidad);
     for (const p of partes) {
       await tx.lote.update({ where: { id: p.loteId }, data: { cantidadActual: { decrement: p.cantidad } } });
       await tx.movimientoLote.create({ data: { loteId: p.loteId, tipo: ref.tipo, cantidad: p.cantidad.neg(), transaccionId: ref.transaccionId, guiaId: ref.guiaId } });

@@ -56,7 +56,7 @@ export default function InicioPage() {
             }`}
           >
             <span className="text-lg font-semibold">{a.titulo}</span>
-            <span className={`text-sm ${a.principal ? 'text-blue-100' : 'text-gray-500'}`}>{a.detalle}</span>
+            <span className={`text-sm ${a.principal ? 'text-white' : 'text-gray-500'}`}>{a.detalle}</span>
           </Link>
         ))}
       </div>
